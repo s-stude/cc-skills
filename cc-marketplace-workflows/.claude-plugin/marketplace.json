@@ -1,0 +1,14 @@
+  {
+  "name": "akha-workflows",
+  "owner": {
+    "name": "Akim Khalilov"
+  },
+  "description": "Workflow skills for Claude Code: branches and worktrees, commits, backlog, decision records, doc review and unattended plan-implement-review runs with a peer agent.",
+  "plugins": [
+    {
+      "name": "workflows",
+      "source": "./",
+      "description": "Workflow skills: start-branch, finish-branch, commit-code, backlog, record-decision-made, doc-review and autopilot-developer."
+    }
+  ]
+}

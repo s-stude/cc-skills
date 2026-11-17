@@ -1,0 +1,27 @@
+{
+	"name": "workflows",
+	"version": "0.1.0",
+	"description": "Git and dev workflow skills: branches in worktrees, commits, backlog, ADRs, doc review, and unattended plan-implement-review runs with a peer agent.",
+	"author": {
+		"name": "Akim Khalilov"
+	},
+	"keywords": [
+		"workflow",
+		"git",
+		"worktree",
+		"backlog",
+		"adr",
+		"doc-review",
+		"autopilot",
+		"peer-review"
+	],
+	"skills": [
+		"./autopilot-developer",
+		"./backlog",
+		"./commit-code",
+		"./doc-review",
+		"./finish-branch",
+		"./record-decision-made",
+		"./start-branch"
+	]
+}

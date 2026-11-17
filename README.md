@@ -9,8 +9,8 @@ Link every skill at once, or one skill by its folder. The `-cc` scripts link int
 ```sh
 ./link-all-cc.sh                                # every skill
 ./unlink-all-cc.sh
-./link-one-cc.sh _workflow/start-branch/        # one skill: ~/.claude/skills/start-branch
-./unlink-one-cc.sh _workflow/start-branch/
+./link-one-cc.sh cc-marketplace-workflows/start-branch/        # one skill: ~/.claude/skills/start-branch
+./unlink-one-cc.sh cc-marketplace-workflows/start-branch/
 ./link-all-codex.sh                             # the same for Codex
 ```
 
@@ -18,18 +18,18 @@ Link every skill at once, or one skill by its folder. The `-cc` scripts link int
 
 They run from any directory and are safe to re-run. They only touch their own links: a real directory, or a symlink to somewhere else, is reported and left alone.
 
-[peer-chat](peer-chat) is the one skill with its own `install.sh`, needed for the full setup: besides the skill links it puts two commands on `PATH` and adds Codex rules. It relinks those two commands in `~/.local/bin` (moving a real file there aside as a backup); its skill links follow the same rule as the root scripts.
+[peer-chat](peer-chat) is the one skill with its own `install.sh`, needed for the full setup: besides the skill links it puts three commands on `PATH` and adds Codex rules. It relinks those three commands in `~/.local/bin` (moving a real file there aside as a backup); its skill links follow the same rule as the root scripts.
 
 ## Workflow
 
 | Skill | What it does |
 |---|---|
-| [start-branch](_workflow/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
-| [finish-branch](_workflow/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
-| [autopilot-developer](_workflow/autopilot-developer) | Plans and implements a request unattended, one commit per task, with the other agent reviewing over peer-chat (needs peer-chat) |
-| [backlog](_workflow/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
-| [commit-code](_workflow/commit-code) | Commits the changes for a feature with a clear message |
-| [doc-review](_workflow/doc-review) | Reviews docs like code: gaps, conflicts, broken links, stale references |
+| [start-branch](cc-marketplace-workflows/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
+| [finish-branch](cc-marketplace-workflows/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
+| [autopilot-developer](cc-marketplace-workflows/autopilot-developer) | Plans and implements a request unattended, one commit per task, with the other agent reviewing over peer-chat (needs peer-chat) |
+| [backlog](cc-marketplace-workflows/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
+| [commit-code](cc-marketplace-workflows/commit-code) | Commits the changes for a feature with a clear message |
+| [doc-review](cc-marketplace-workflows/doc-review) | Reviews docs like code: gaps, conflicts, broken links, stale references |
 
 ## Coding
 
