@@ -47,7 +47,7 @@ They run from any directory and are safe to re-run. They only touch their own li
 | [learn-from-session](plugins/session-analysis/skills/learn-from-session) | Saves what a session learned into `CLAUDE.md` |
 | [find-docs](plugins/dev-tools/skills/find-docs) | Looks up library and framework documentation |
 | [serve-static](plugins/dev-tools/skills/serve-static) | Serves static files locally with `npx serve` and an `npm start` script |
-| [telegram-mcp-setup](telegram-mcp-setup) | Wizard for connecting Telegram to Claude Code via telegram-mcp |
+| [telegram-mcp-setup](third-party/telegram-mcp-setup) | Wizard for connecting Telegram to Claude Code via telegram-mcp |
 
 ## Project-specific
 
@@ -60,4 +60,4 @@ These hold several skills each.
 
 ## Credits
 
-[peer-chat](plugins/agent-pairing/skills/peer-chat) started from someone else's recipe and has since been rewritten; [telegram-mcp-setup](telegram-mcp-setup) is a copy of someone else's work. Their READMEs link the originals.
+[peer-chat](plugins/agent-pairing/skills/peer-chat) started from someone else's recipe and has since been rewritten; [telegram-mcp-setup](third-party/telegram-mcp-setup) is a copy of someone else's work. Their READMEs link the originals.

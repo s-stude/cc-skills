@@ -15,5 +15,5 @@ Annakov.
 From the repository root:
 
 ```sh
-./link-one-cc.sh telegram-mcp-setup/
+./link-one-cc.sh third-party/telegram-mcp-setup/
 ```
