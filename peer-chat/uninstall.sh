@@ -11,12 +11,14 @@ bin_dir="$HOME/.local/bin"
 names=(
 	"peer-chat-files.py"
 	"peer-chat.py"
+	"peer-chat-open-pane.sh"
 )
 rules_file="$codex_home/rules/default.rules"
 rules=(
 	'prefix_rule(pattern=["peer-chat-files.py", "new"], decision="allow")'
 	'prefix_rule(pattern=["peer-chat-files.py", "send"], decision="allow")'
 	'prefix_rule(pattern=["peer-chat-files.py", "read"], decision="allow")'
+	'prefix_rule(pattern=["peer-chat-open-pane.sh"], decision="allow")'
 )
 
 if [ $# -gt 0 ]; then
@@ -45,6 +47,7 @@ foreign_commands=0
 for link in "${names[@]/#/$bin_dir/}"; do
 	case "$link" in
 		"$bin_dir/peer-chat-files.py") expected="$skill_dir/scripts/peer-chat.py" ;;
+		"$bin_dir/peer-chat-open-pane.sh") expected="$skill_dir/scripts/open-peer-pane.sh" ;;
 		*) expected="$skill_dir/scripts/peer-chat-typing.py" ;;
 	esac
 	if [ -L "$link" ] && [ "$(resolve "$link")" != "$(resolve "$expected")" ]; then

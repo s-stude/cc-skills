@@ -23,9 +23,11 @@ the user would not have allowed. Most of this skill is about telling those apart
 
    It works out which agent you are from your own pane and makes sure the other one (Codex for
    Claude, Claude for Codex) runs in the split pane of your session, in the same directory. It
-   reuses a peer that is already there, and opens a split and launches the peer when there is none,
-   using the user's own `codex` / `claude` shell command so their wrappers apply. It never touches
-   a pane that runs something else. Read the JSON it prints:
+   checks the session before it changes anything: it reuses a peer that is already there (and shows
+   its pane if hidden), and opens or shows the split and launches the peer only when that pane is
+   free, using the user's own `codex` / `claude` shell command so their wrappers apply. It never
+   touches a pane that runs something else. It is the same script `peer-chat` bundles (as
+   `peer-chat-open-pane.sh` on `PATH`); keep the two copies identical. Read the JSON it prints:
 
    - `already-running` or `started`: continue.
    - `pane-busy`: the other pane runs another program. Don't close or type into it; tell the user
@@ -33,8 +35,8 @@ the user would not have allowed. Most of this skill is about telling those apart
    - `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. Pass
      `--peer codex|claude` if it could not tell which agent you are.
 
-   Starting the peer is part of the user's request to work this way, so the `peer-chat` rule
-   "never start an agent" yields here, but only for this script's launch. A freshly started peer
+   Run it before you load `peer-chat`. Starting the peer is part of the user's request to work this
+   way; never start an agent any other way. A freshly started peer
    may stop at its own trust, login or update prompt. Read its pane
    (`agtermctl session text --target "$AGTERM_SESSION_ID" --pane <pane> --socket "$AGTERM_SOCKET"`)
    before the first message. If it is waiting on such a prompt, never answer it: that answer is the

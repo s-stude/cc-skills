@@ -15,12 +15,14 @@ bin_dir="$HOME/.local/bin"
 links=(
 	"peer-chat-files.py:scripts/peer-chat.py"
 	"peer-chat.py:scripts/peer-chat-typing.py"
+	"peer-chat-open-pane.sh:scripts/open-peer-pane.sh"
 )
 rules_file="$codex_home/rules/default.rules"
 rules=(
 	'prefix_rule(pattern=["peer-chat-files.py", "new"], decision="allow")'
 	'prefix_rule(pattern=["peer-chat-files.py", "send"], decision="allow")'
 	'prefix_rule(pattern=["peer-chat-files.py", "read"], decision="allow")'
+	'prefix_rule(pattern=["peer-chat-open-pane.sh"], decision="allow")'
 )
 
 if [ $# -gt 0 ]; then

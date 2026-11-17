@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Make sure the other agent runs in the split pane of this agterm session, in this directory.
-# Claude in this pane -> Codex in the other, and vice versa. Reuses a running peer, opens a split
-# when there is none, and never touches a pane that runs something else.
+# Claude in this pane -> Codex in the other, and vice versa. Checks first: reuses a running peer (and shows
+# its pane if hidden), opens or shows the split when the pane is free, and never touches a pane that runs
+# something else.
+# The same file is bundled with peer-chat and autopilot-developer; keep the two copies identical.
 #
 # Usage: open-peer-pane.sh [--peer codex|claude] [--wait SECONDS]
 # Prints one JSON line: {"status": "...", "peer": "...", "pane": "left|right", "cwd": "...", ...}
@@ -19,6 +21,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
+case "$peer" in ""|codex|claude) ;; *) echo "--peer must be codex or claude" >&2; exit 2 ;; esac
 
 say() { printf '%s\n' "$1"; }
 
@@ -49,39 +52,49 @@ s = find(tree) or {}
 mine = next((x["kind"] for x in s.get("surfaces", []) if str(x.get("paneID", "")).lower() == me), os.environ.get("AGTERM_PANE", "left"))
 other = "right" if mine == "left" else "left"
 fg = lambda k: " ".join(s.get("foreground" if k == "left" else "splitForeground") or [])
-shell = lambda k: s.get("foregroundShell" if k == "left" else "splitForegroundShell") or ""
+shell = lambda k: s.get(("foregroundShell" if k == "left" else "splitForegroundShell")) or ""
 other_id = next((x.get("paneID", "") for x in s.get("surfaces", []) if x.get("kind") == other), "")
 print("\x1f".join([mine, other, "1" if s.get("hasSplit") else "0", fg(mine), fg(other), shell(other), other_id, s.get("splitCwd") or s.get("cwd") or ""]))
 '
 }
+refresh() {
+  IFS=$'\x1f' read -r mine other has_split my_fg other_fg other_shell other_id split_cwd < <(facts)
+}
+show_split() { ctl session split on --target "$AGTERM_SESSION_ID" >/dev/null; }
 
-IFS=$'\x1f' read -r mine other has_split my_fg other_fg other_shell other_id split_cwd < <(facts)
+refresh
 
 if [ -z "$peer" ]; then
   case "$my_fg" in
     *codex*) peer=claude ;;
     *claude*) peer=codex ;;
-    *) say "{\"status\":\"no-launch\",\"reason\":\"cannot tell which agent runs in this pane; pass --peer\"}"; exit 1 ;;
+    *) say '{"status":"no-launch","reason":"cannot tell which agent runs in this pane; pass --peer"}'; exit 1 ;;
   esac
 fi
 
+busy() { say "{\"status\":\"pane-busy\",\"peer\":\"$peer\",\"pane\":\"$other\",\"running\":\"${other_fg//\"/}\"}"; exit 1; }
+
+# Check before touching anything: a running peer is reused, any other program is left alone.
 if [ "$has_split" = "1" ]; then
   case "$other_fg" in
-    *"$peer"*) say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
+    *"$peer"*) show_split; say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
   esac
-  if [ -n "$other_fg" ] || [ -z "$other_shell" ]; then
-    say "{\"status\":\"pane-busy\",\"peer\":\"$peer\",\"pane\":\"$other\",\"running\":\"${other_fg//\"/}\"}"; exit 1
-  fi
-  ctl session split on --target "$AGTERM_SESSION_ID" >/dev/null
-else
-  ctl session split on --target "$AGTERM_SESSION_ID" >/dev/null
-  for _ in $(seq 1 20); do
-    IFS=$'\x1f' read -r mine other has_split my_fg other_fg other_shell other_id split_cwd < <(facts)
-    [ -n "$other_shell" ] && break
-    sleep 0.5
-  done
-  [ -n "$other_shell" ] || { say "{\"status\":\"no-launch\",\"reason\":\"split shell did not start\"}"; exit 1; }
+  [ -z "$other_fg" ] || busy
 fi
+
+# The split is absent, or hidden with no program in it (its shell may not be realized yet): show it and
+# wait for its shell.
+show_split
+for _ in $(seq 1 20); do
+  refresh
+  { [ -n "$other_shell" ] || [ -n "$other_fg" ]; } && break
+  sleep 0.5
+done
+case "$other_fg" in
+  *"$peer"*) say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
+esac
+[ -z "$other_fg" ] || busy
+[ -n "$other_shell" ] || { say '{"status":"no-launch","reason":"split shell did not start"}'; exit 1; }
 
 # The launch line runs in the user's interactive shell, so their own codex/claude wrappers apply.
 line="cd $(printf '%q' "$cwd") && $peer"
@@ -94,7 +107,7 @@ fi
 
 deadline=$(( $(date +%s) + wait_s ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
-  IFS=$'\x1f' read -r mine other has_split my_fg other_fg other_shell other_id split_cwd < <(facts)
+  refresh
   case "$other_fg" in
     *"$peer"*) say "{\"status\":\"started\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$cwd\"}"; exit 0 ;;
   esac

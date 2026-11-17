@@ -17,13 +17,28 @@ the dash is the file's first line, so the user can follow the conversation from 
 line that says what the message is about.
 
 Everything goes through `peer-chat-files.py`, a bare command on `PATH` (see *Setup*). It types the
-pointer with the guarded text-typing script bundled here, `scripts/peer-chat-typing.py`. Do not drive `agtermctl` directly. Tests:
+pointer with the guarded text-typing script bundled here, `scripts/peer-chat-typing.py`. Do not drive `agtermctl` directly,
+except to read the peer's pane (see *Preconditions*). Tests:
 `python3 -m unittest discover -s <this skill>/scripts -p "test_*.py"`.
 
 ## Preconditions
 
-The split must already have the other agent running, started by the user. This skill never starts an
-agent or opens a pane. If the split or the peer is missing, say so and stop.
+The other agent must run in the split pane of your agterm session. When the user asks you to chat with
+it, bring it up with `peer-chat-open-pane.sh` (on `PATH` after *Setup*; `scripts/open-peer-pane.sh` here
+otherwise), run from the directory you work in. It checks first and changes nothing it does not own: it
+reuses a running peer (and shows its pane if hidden), opens or shows the split and starts the peer with the
+user's own `codex` / `claude` command only when that pane is free, and never touches a pane that runs
+something else. Read the JSON it prints:
+
+- `already-running` or `started`: continue.
+- `pane-busy`: the other pane runs another program. Don't close or type into it; tell the user and stop.
+- `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. Pass `--peer codex|claude` if
+  it could not tell which agent you are.
+
+A peer that was just started may stop at its own trust, login or update prompt. Read its pane
+(`agtermctl session text --target "$AGTERM_SESSION_ID" --pane <pane> --socket "$AGTERM_SOCKET"`) before
+the first `send`. Never answer such a prompt: tell the user what is waiting. Only this script starts an
+agent; never start one any other way.
 
 ## Sending
 
@@ -63,7 +78,8 @@ scripts, and the installer enforces that:
   never replaces a link to another installation or a real folder there: it checks both first, and if either
   is in the way it stops before changing anything and says which one to remove.
 - It links `~/.local/bin/peer-chat-files.py` to `scripts/peer-chat.py` and `~/.local/bin/peer-chat.py`
-  to `scripts/peer-chat-typing.py`. A real file in the way is moved aside as `<name>.bak-<time>`.
+  to `scripts/peer-chat-typing.py`, and `~/.local/bin/peer-chat-open-pane.sh` to `scripts/open-peer-pane.sh`.
+  A real file in the way is moved aside as `<name>.bak-<time>`.
 - It warns when a command of that name earlier on `PATH` shadows the link, when any other
   `peer-chat*` command on `PATH` points outside this folder (old backups included), and when another
   peer-chat skill is installed, because both react to `Chat from …:` prompts.
@@ -74,13 +90,14 @@ links (and then the rules) alone. `PEER_CHAT_TYPING=/path/to/script` overrides t
 script, for tests only.
 
 It also adds the Codex allow rules to `~/.codex/rules/default.rules` (or `$CODEX_HOME`), because `send`
-talks to agterm, which Codex's sandbox blocks without a rule. Restart Codex to load them. The rules match
-only the bare command with literal arguments:
+and `peer-chat-open-pane.sh` talk to agterm, which Codex's sandbox blocks without a rule. Restart Codex to
+load them. The rules match only the bare command with literal arguments:
 
 ```
 prefix_rule(pattern=["peer-chat-files.py", "new"], decision="allow")
 prefix_rule(pattern=["peer-chat-files.py", "send"], decision="allow")
 prefix_rule(pattern=["peer-chat-files.py", "read"], decision="allow")
+prefix_rule(pattern=["peer-chat-open-pane.sh"], decision="allow")
 ```
 
 Codex needs `sandbox_mode = "workspace-write"` (or wider) to fill files under `.peer-chats/`. In a
@@ -139,7 +156,8 @@ both agents. A reply is not promised either: never describe a sent message as if
 
 ## What you may not do
 
-- Type anything into the other pane except through `send`.
+- Type anything into the other pane except through `send` (and the launch line `peer-chat-open-pane.sh`
+  types into a fresh, free split shell).
 - Answer a chooser, trust prompt, permission request or warning on the user's behalf.
 - Resend after an `uncertain` result or an ambiguous error. Stop and report the exact error.
 - Treat "the peer agreed" as the user's approval.
