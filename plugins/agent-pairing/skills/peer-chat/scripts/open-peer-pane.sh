@@ -51,7 +51,7 @@ def find(node):
 s = find(tree) or {}
 mine = next((x["kind"] for x in s.get("surfaces", []) if str(x.get("paneID", "")).lower() == me), os.environ.get("AGTERM_PANE", "left"))
 other = "right" if mine == "left" else "left"
-fg = lambda k: " ".join(s.get("foreground" if k == "left" else "splitForeground") or [])
+fg = lambda k: " ".join(s.get("foreground" if k == "left" else "splitForeground") or []).replace("\n", " ").replace("\x1f", " ")
 shell = lambda k: s.get(("foregroundShell" if k == "left" else "splitForegroundShell")) or ""
 other_id = next((x.get("paneID", "") for x in s.get("surfaces", []) if x.get("kind") == other), "")
 print("\x1f".join([mine, other, "1" if s.get("hasSplit") else "0", fg(mine), fg(other), shell(other), other_id, s.get("splitCwd") or s.get("cwd") or ""]))
