@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Links this skill folder into ~/.claude/skills and ~/.codex/skills, so both agents load the same SKILL.md. It never
-# replaces a link to another installation or a real folder there: it checks both places first and stops before
-# changing anything. Then links its scripts into ~/.local/bin, so every peer-chat command on PATH runs this skill's
+# Links this skill folder into ~/.codex/skills, so Codex loads the same SKILL.md that Claude Code gets from the
+# agent-pairing plugin. It never replaces a link to another installation or a real folder there: it checks first
+# and stops before changing anything. Then links its scripts into ~/.local/bin, so every peer-chat command on PATH runs this skill's
 # scripts and Codex's allow rules match them from any directory. A real file in the way in
 # ~/.local/bin is moved aside as <name>.bak-<time>; any other peer-chat command on PATH is reported. The links point back here: edits need no reinstall, but moving the
 # skill folder does (run this again from the new place).
@@ -36,7 +36,6 @@ resolve() {
 skill_real="$(resolve "$skill_dir")"
 
 skill_links=(
-	"$HOME/.claude/skills/$(basename "$skill_real")"
 	"$codex_home/skills/$(basename "$skill_real")"
 )
 for link in "${skill_links[@]}"; do
@@ -135,7 +134,8 @@ done
 echo "Codex rules: $rules_file (restart Codex to load them)"
 
 # Another peer-chat skill answers the same "Chat from …:" prompts, so an agent that sees both may load
-# the wrong one. Links to this folder are not counted.
+# the wrong one. Links to this folder are not counted, except in ~/.claude/skills, where Claude Code would load
+# it a second time next to the agent-pairing plugin.
 repo_root="$(git -C "$skill_dir" rev-parse --show-toplevel 2>/dev/null || true)"
 v1_places=(
 	"$HOME/.claude/skills/peer-chat"
@@ -151,7 +151,7 @@ fi
 found=()
 for place in "${v1_places[@]}"; do
 	[ -e "$place/SKILL.md" ] || continue
-	if [ "$(resolve "$place")" != "$skill_real" ]; then
+	if [ "$(resolve "$place")" != "$skill_real" ] || [ "$place" = "$HOME/.claude/skills/peer-chat" ]; then
 		found+=("$place")
 	fi
 done

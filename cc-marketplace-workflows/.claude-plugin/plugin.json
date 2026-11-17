@@ -16,7 +16,6 @@
 		"peer-review"
 	],
 	"skills": [
-		"./autopilot-developer",
 		"./backlog",
 		"./commit-code",
 		"./doc-review",

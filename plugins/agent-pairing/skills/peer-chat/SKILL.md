@@ -74,9 +74,10 @@ wrapper, add `--target-command <name>` with the name the user gave. Never guess 
 Run `install.sh` from this skill's folder. Every peer-chat command on `PATH` must run this skill's
 scripts, and the installer enforces that:
 
-- It links this folder into `~/.claude/skills/` and `~/.codex/skills/`, so both agents load this file. It
-  never replaces a link to another installation or a real folder there: it checks both first, and if either
-  is in the way it stops before changing anything and says which one to remove.
+- It links this folder into `~/.codex/skills/`, so Codex loads this file. Claude Code gets it from the
+  `agent-pairing` plugin (`/plugin install agent-pairing@ahalilov`). It never replaces a link to another
+  installation or a real folder there: it checks first, and if one is in the way it stops before changing
+  anything and says which one to remove.
 - It links `~/.local/bin/peer-chat-files.py` to `scripts/peer-chat.py` and `~/.local/bin/peer-chat.py`
   to `scripts/peer-chat-typing.py`, and `~/.local/bin/peer-chat-open-pane.sh` to `scripts/open-peer-pane.sh`.
   A real file in the way is moved aside as `<name>.bak-<time>`.

@@ -24,6 +24,9 @@ by [umputun](https://github.com/umputun), since rewritten.
 ./install.sh
 ```
 
-Links this folder into `~/.claude/skills/peer-chat` and `~/.codex/skills/peer-chat`, the three scripts into
+Links this folder into `~/.codex/skills/peer-chat`, the three scripts into
 `~/.local/bin`, and adds the Codex allow rules to `~/.codex/rules/default.rules`. `~/.local/bin` must be on
 `PATH`. See *Setup* in `SKILL.md` for the details.
+
+Claude Code loads the skill from the `agent-pairing` plugin: `/plugin install agent-pairing@ahalilov`. Run
+`install.sh` as well, for the commands on `PATH` and the Codex side.

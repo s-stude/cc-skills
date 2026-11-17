@@ -14,6 +14,11 @@
 			"name": "context-handoff",
 			"source": "./plugins/context-handoff",
 			"description": "Hands work off to a fresh Claude Code session through a written brief, and prompts the handoff once context reaches 80%. Relies on the agterm terminal app (agterm.com) to open the new session; without it, prints the steps to start it by hand."
+		},
+		{
+			"name": "agent-pairing",
+			"source": "./plugins/agent-pairing",
+			"description": "Claude Code and Codex work as peers in an agterm split: chat through message files, and plan, implement and review a request unattended."
 		}
 	]
 }

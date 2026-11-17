@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Removes what install.sh added: the skill links in ~/.claude/skills and ~/.codex/skills, the
+# Removes what install.sh added: the skill link in ~/.codex/skills (and one in ~/.claude/skills left by older
+# versions), the
 # ~/.local/bin links and the Codex allow rules. Only symlinks that point into this checkout are removed, so
 # another installation's links stay; the rules stay too while any of its command links remain. Exact rule
 # lines only; everything else stays. A peer-chat.py that install.sh moved aside stays as peer-chat.py.bak-<time>.

@@ -11,7 +11,7 @@ marketplace in this folder.
 - `backlog` - file, dedupe, update and close items in `docs/backlog/`
 - `record-decision-made` - record a decision as an ADR in `docs/adr/`
 - `doc-review` - review docs like code and report issues by severity
-- `autopilot-developer` - plan and implement a request unattended, with Codex or Claude reviewing over peer-chat
+- `autopilot-developer` - moved to the `agent-pairing` plugin
 
 `autopilot-developer` needs the agterm terminal and the `peer-chat` skill.
 

@@ -18,7 +18,7 @@ Link every skill at once, or one skill by its folder. The `-cc` scripts link int
 
 They run from any directory and are safe to re-run. They only touch their own links: a real directory, or a symlink to somewhere else, is reported and left alone.
 
-[peer-chat](peer-chat) is the one skill with its own `install.sh`, needed for the full setup: besides the skill links it puts three commands on `PATH` and adds Codex rules. It relinks those three commands in `~/.local/bin` (moving a real file there aside as a backup); its skill links follow the same rule as the root scripts.
+[peer-chat](plugins/agent-pairing/skills/peer-chat) is the one skill with its own `install.sh`, needed for the full setup: besides the skill links it puts three commands on `PATH` and adds Codex rules. It relinks those three commands in `~/.local/bin` (moving a real file there aside as a backup); its skill links follow the same rule as the root scripts.
 
 ## Workflow
 
@@ -26,7 +26,7 @@ They run from any directory and are safe to re-run. They only touch their own li
 |---|---|
 | [start-branch](cc-marketplace-workflows/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
 | [finish-branch](cc-marketplace-workflows/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
-| [autopilot-developer](cc-marketplace-workflows/autopilot-developer) | Plans and implements a request unattended, one commit per task, with the other agent reviewing over peer-chat (needs peer-chat) |
+| [autopilot-developer](plugins/agent-pairing/skills/autopilot-developer) | Plans and implements a request unattended, one commit per task, with the other agent reviewing over peer-chat (needs peer-chat) |
 | [backlog](cc-marketplace-workflows/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
 | [commit-code](cc-marketplace-workflows/commit-code) | Commits the changes for a feature with a clear message |
 | [doc-review](cc-marketplace-workflows/doc-review) | Reviews docs like code: gaps, conflicts, broken links, stale references |
@@ -42,7 +42,7 @@ They run from any directory and are safe to re-run. They only touch their own li
 
 | Skill | What it does |
 |---|---|
-| [peer-chat](peer-chat) | Lets Claude Code and Codex talk as peers in an agterm split through message files (installs for both, plus two commands on `PATH`) |
+| [peer-chat](plugins/agent-pairing/skills/peer-chat) | Lets Claude Code and Codex talk as peers in an agterm split through message files (installs for both, plus two commands on `PATH`) |
 | [token-analysis](token-analysis) | Reports tokens, cost, tool calls and time spent across past Claude Code sessions |
 | [learn-from-session](learn-from-session) | Saves what a session learned into `CLAUDE.md` |
 | [find-docs](find-docs) | Looks up library and framework documentation |
@@ -60,4 +60,4 @@ These hold several skills each.
 
 ## Credits
 
-[peer-chat](peer-chat) started from someone else's recipe and has since been rewritten; [telegram-mcp-setup](telegram-mcp-setup) is a copy of someone else's work. Their READMEs link the originals.
+[peer-chat](plugins/agent-pairing/skills/peer-chat) started from someone else's recipe and has since been rewritten; [telegram-mcp-setup](telegram-mcp-setup) is a copy of someone else's work. Their READMEs link the originals.
