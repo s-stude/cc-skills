@@ -3,7 +3,7 @@
 Git and development workflow skills.
 
 - `start-branch` - start work in its own branch and sibling worktree, and open a new session there
-- `finish-branch` - check the plans were done, archive the branch, squash-merge it into its base, remove the worktree
+- `finish-branch` - check the plans were done, archive the branch, move plans to `docs/plans/completed`, prune ADRs, sync docs, squash-merge it into its base, remove the worktree
 - `commit-code` - commit the changes of the current feature with a full message
 - `backlog` - file, dedupe, update and close items in `docs/backlog/`
 - `record-decision-made` - record a decision as an ADR in `docs/adr/`

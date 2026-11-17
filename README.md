@@ -57,7 +57,7 @@ Codex, puts three commands on `PATH` and adds the Codex rules.
 | Skill | What it does |
 |---|---|
 | [start-branch](plugins/workflows/skills/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
-| [finish-branch](plugins/workflows/skills/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
+| [finish-branch](plugins/workflows/skills/finish-branch) | Checks plans were implemented, backlogs leftovers, moves plans to `docs/plans/completed`, prunes ADRs, syncs docs, squash-merges and archives the branch |
 | [commit-code](plugins/workflows/skills/commit-code) | Commits the changes for a feature with a clear message |
 | [backlog](plugins/workflows/skills/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
 | [record-decision-made](plugins/workflows/skills/record-decision-made) | Records a decision as an ADR in `docs/adr/` |
