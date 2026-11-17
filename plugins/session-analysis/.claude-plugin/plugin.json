@@ -1,0 +1,15 @@
+{
+	"name": "session-analysis",
+	"version": "0.1.0",
+	"description": "Analyze past Claude Code sessions: tokens, cost, tool calls and time, transcript analysis, and saving what a session learned into CLAUDE.md.",
+	"author": {
+		"name": "Akim Khalilov"
+	},
+	"keywords": [
+		"sessions",
+		"tokens",
+		"cost",
+		"transcripts",
+		"claude-md"
+	]
+}

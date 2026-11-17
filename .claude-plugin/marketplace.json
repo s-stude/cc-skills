@@ -24,6 +24,21 @@
 			"name": "agent-pairing",
 			"source": "./plugins/agent-pairing",
 			"description": "Claude Code and Codex work as peers in an agterm split: chat through message files, and plan, implement and review a request unattended."
+		},
+		{
+			"name": "session-analysis",
+			"source": "./plugins/session-analysis",
+			"description": "Analyze past Claude Code sessions: tokens, cost, tool calls and time, transcript analysis, and saving what a session learned into CLAUDE.md."
+		},
+		{
+			"name": "coding-guides",
+			"source": "./plugins/coding-guides",
+			"description": "Coding guides: modular Node.js backend architecture, and when and how to add logging to code."
+		},
+		{
+			"name": "dev-tools",
+			"source": "./plugins/dev-tools",
+			"description": "Dev tools: look up library and framework docs, and serve a project's static files locally."
 		}
 	]
 }

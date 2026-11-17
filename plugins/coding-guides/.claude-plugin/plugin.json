@@ -1,0 +1,14 @@
+{
+	"name": "coding-guides",
+	"version": "0.1.0",
+	"description": "Coding guides: modular Node.js backend architecture, and when and how to add logging to code.",
+	"author": {
+		"name": "Akim Khalilov"
+	},
+	"keywords": [
+		"nodejs",
+		"architecture",
+		"logging",
+		"guidelines"
+	]
+}

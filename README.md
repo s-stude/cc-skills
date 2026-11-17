@@ -35,18 +35,18 @@ They run from any directory and are safe to re-run. They only touch their own li
 
 | Skill | What it does |
 |---|---|
-| [nodejs-architecture](_coding/nodejs-architecture) | Guide to modular, plug-and-play Node.js backends |
-| [software-engineering-logging-guidelines](_coding/software-engineering-logging-guidelines) | When and how to add logging to code |
+| [nodejs-architecture](plugins/coding-guides/skills/nodejs-architecture) | Guide to modular, plug-and-play Node.js backends |
+| [software-engineering-logging-guidelines](plugins/coding-guides/skills/software-engineering-logging-guidelines) | When and how to add logging to code |
 
 ## Tools
 
 | Skill | What it does |
 |---|---|
 | [peer-chat](plugins/agent-pairing/skills/peer-chat) | Lets Claude Code and Codex talk as peers in an agterm split through message files (installs for both, plus two commands on `PATH`) |
-| [token-analysis](token-analysis) | Reports tokens, cost, tool calls and time spent across past Claude Code sessions |
-| [learn-from-session](learn-from-session) | Saves what a session learned into `CLAUDE.md` |
-| [find-docs](find-docs) | Looks up library and framework documentation |
-| [serve-static](serve-static) | Serves static files locally with `npx serve` and an `npm start` script |
+| [token-analysis](plugins/session-analysis/skills/token-analysis) | Reports tokens, cost, tool calls and time spent across past Claude Code sessions |
+| [learn-from-session](plugins/session-analysis/skills/learn-from-session) | Saves what a session learned into `CLAUDE.md` |
+| [find-docs](plugins/dev-tools/skills/find-docs) | Looks up library and framework documentation |
+| [serve-static](plugins/dev-tools/skills/serve-static) | Serves static files locally with `npx serve` and an `npm start` script |
 | [telegram-mcp-setup](telegram-mcp-setup) | Wizard for connecting Telegram to Claude Code via telegram-mcp |
 
 ## Project-specific

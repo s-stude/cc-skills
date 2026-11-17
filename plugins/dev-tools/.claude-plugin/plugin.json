@@ -1,0 +1,14 @@
+{
+	"name": "dev-tools",
+	"version": "0.1.0",
+	"description": "Dev tools: look up library and framework docs, and serve a project's static files locally.",
+	"author": {
+		"name": "Akim Khalilov"
+	},
+	"keywords": [
+		"docs",
+		"documentation",
+		"static",
+		"serve"
+	]
+}
