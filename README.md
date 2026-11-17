@@ -9,8 +9,8 @@ Link every skill at once, or one skill by its folder. The `-cc` scripts link int
 ```sh
 ./link-all-cc.sh                                # every skill
 ./unlink-all-cc.sh
-./link-one-cc.sh cc-marketplace-workflows/start-branch/        # one skill: ~/.claude/skills/start-branch
-./unlink-one-cc.sh cc-marketplace-workflows/start-branch/
+./link-one-cc.sh plugins/workflows/skills/start-branch/ # one skill: ~/.claude/skills/start-branch
+./unlink-one-cc.sh plugins/workflows/skills/start-branch/
 ./link-all-codex.sh                             # the same for Codex
 ```
 
@@ -24,12 +24,12 @@ They run from any directory and are safe to re-run. They only touch their own li
 
 | Skill | What it does |
 |---|---|
-| [start-branch](cc-marketplace-workflows/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
-| [finish-branch](cc-marketplace-workflows/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
+| [start-branch](plugins/workflows/skills/start-branch) | Starts work in a new branch and sibling worktree, writes a brief, opens a Claude session there |
+| [finish-branch](plugins/workflows/skills/finish-branch) | Checks plans were implemented, backlogs leftovers, squash-merges and archives the branch |
 | [autopilot-developer](plugins/agent-pairing/skills/autopilot-developer) | Plans and implements a request unattended, one commit per task, with the other agent reviewing over peer-chat (needs peer-chat) |
-| [backlog](cc-marketplace-workflows/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
-| [commit-code](cc-marketplace-workflows/commit-code) | Commits the changes for a feature with a clear message |
-| [doc-review](cc-marketplace-workflows/doc-review) | Reviews docs like code: gaps, conflicts, broken links, stale references |
+| [backlog](plugins/workflows/skills/backlog) | Files, dedupes and closes deferred work items in `docs/backlog/` |
+| [commit-code](plugins/workflows/skills/commit-code) | Commits the changes for a feature with a clear message |
+| [doc-review](plugins/workflows/skills/doc-review) | Reviews docs like code: gaps, conflicts, broken links, stale references |
 
 ## Coding
 

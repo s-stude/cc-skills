@@ -6,6 +6,11 @@
 	"description": "Claude Code plugins by Akim Khalilov: dev workflows, agent pairing, repo learning pages, session handoff and analysis, coding guides and dev tools.",
 	"plugins": [
 		{
+			"name": "workflows",
+			"source": "./plugins/workflows",
+			"description": "Git and dev workflow skills: branches in worktrees, commits, backlog, decision records and doc review."
+		},
+		{
 			"name": "learn-repo",
 			"source": "./plugins/learn-repo",
 			"description": "Turn findings about a codebase into interactive HTML learning pages: C4 architecture, data flow, data model, module dependencies and process swimlanes."
