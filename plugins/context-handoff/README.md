@@ -28,16 +28,16 @@ The mod sends once, then re-arms when context drops below 80% again (for example
 
 ## Install
 
-The marketplace file is `../.claude-plugin/marketplace.json` (marketplace `skill-plugins`, next to this folder).
+The marketplace file is `.claude-plugin/marketplace.json` at the repository root (marketplace `ahalilov`).
 
 From a local checkout, read in place, so edits need only `/reload-plugins`:
 
 ```bash
-claude plugin marketplace add <path>/skill-plugins
-claude plugin install context-handoff@skill-plugins
+claude plugin marketplace add <repo>
+claude plugin install context-handoff@ahalilov
 ```
 
-From a GitHub repository whose root holds the `skill-plugins` content, at the prompt of a terminal session:
+From this repository on GitHub, at the prompt of a terminal session:
 
 ```
 /plugin install context-handoff --marketplace <owner>/<repo>
@@ -49,8 +49,8 @@ The commands above install for you in every project (`user` scope). To limit the
 
 ```bash
 cd /path/to/project
-claude plugin marketplace add <path>/skill-plugins --scope local
-claude plugin install context-handoff@skill-plugins --scope local
+claude plugin marketplace add <repo> --scope local
+claude plugin install context-handoff@ahalilov --scope local
 ```
 
 | Scope | Recorded in | Who gets it |
@@ -63,11 +63,11 @@ Use `project` with a GitHub marketplace source (`<owner>/<repo>`), not a local p
 
 ### Without installing
 
-For one session without installing: `claude --plugin-dir <path>/skill-plugins/context-handoff`.
+For one session without installing: `claude --plugin-dir <repo>/plugins/context-handoff`.
 
 ## Test it
 
 ```bash
-claude plugin validate <path>/skill-plugins/context-handoff
-claude plugin test <path>/skill-plugins/context-handoff
+claude plugin validate <repo>/plugins/context-handoff
+claude plugin test <repo>/plugins/context-handoff
 ```

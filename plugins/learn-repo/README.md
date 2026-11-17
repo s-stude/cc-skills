@@ -15,16 +15,16 @@ The four page skills share `shared/`: the page template, `page.mjs` (build, chec
 
 ## Install
 
-The marketplace file is `../.claude-plugin/marketplace.json` (marketplace `skill-plugins`, next to this folder).
+The marketplace file is `.claude-plugin/marketplace.json` at the repository root (marketplace `ahalilov`).
 
 From a local checkout, read in place, so edits need only `/reload-plugins`:
 
 ```bash
-claude plugin marketplace add <path>/skill-plugins
-claude plugin install learn-repo@skill-plugins
+claude plugin marketplace add <repo>
+claude plugin install learn-repo@ahalilov
 ```
 
-From a GitHub repository whose root holds the `skill-plugins` content, at the prompt of a terminal session:
+From this repository on GitHub, at the prompt of a terminal session:
 
 ```
 /plugin install learn-repo --marketplace <owner>/<repo>
@@ -32,11 +32,11 @@ From a GitHub repository whose root holds the `skill-plugins` content, at the pr
 
 or from a shell: `claude plugin install learn-repo --marketplace <owner>/<repo>`.
 
-For one session without installing: `claude --plugin-dir <path>/skill-plugins/learn-repo`.
+For one session without installing: `claude --plugin-dir <repo>/plugins/learn-repo`.
 
 ## Test it
 
 ```bash
-node <path>/skill-plugins/learn-repo/shared/check.mjs           # rebuild and check the example pages
-node <path>/skill-plugins/learn-repo/shared/check.mjs --check   # check only
+node <repo>/plugins/learn-repo/shared/check.mjs           # rebuild and check the example pages
+node <repo>/plugins/learn-repo/shared/check.mjs --check   # check only
 ```
