@@ -23,6 +23,10 @@ except to read the peer's pane (see *Preconditions*). Tests:
 
 ## Preconditions
 
+The peer is always the other agent. Claude opens and talks to Codex; Codex opens and talks to Claude.
+Never open, or send to, a second copy of your own agent: Claude uses `--to codex` and Codex uses
+`--to claude`. `send` refuses a `--to` that names your own agent or points at your own pane.
+
 The other agent must run in the split pane of your agterm session. When the user asks you to chat with
 it, bring it up with `peer-chat-open-pane.sh` (on `PATH` after *Setup*; `scripts/open-peer-pane.sh` here
 otherwise), run from the directory you work in. It checks first and changes nothing it does not own: it
@@ -32,8 +36,11 @@ something else. Read the JSON it prints:
 
 - `already-running` or `started`: continue.
 - `pane-busy`: the other pane runs another program. Don't close or type into it; tell the user and stop.
-- `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. Pass `--peer codex|claude` if
-  it could not tell which agent you are.
+- `same-agent`: you passed `--peer` with your own agent. Run it again without `--peer`, or with the
+  other agent.
+- `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. If it could not tell which
+  agent you are, pass `--peer` with the other agent: Claude passes `--peer codex`, Codex passes
+  `--peer claude`.
 
 A peer that was just started may stop at its own trust, login or update prompt. Read its pane
 (`agtermctl session text --target "$AGTERM_SESSION_ID" --pane <pane> --socket "$AGTERM_SOCKET"`) before

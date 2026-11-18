@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Make sure the other agent runs in the split pane of this agterm session, in this directory.
-# Claude in this pane -> Codex in the other, and vice versa. Checks first: reuses a running peer (and shows
+# The peer is always the other agent: Claude in this pane -> Codex in the other, Codex -> Claude. A
+# --peer that names your own agent is refused. Checks first: reuses a running peer (and shows
 # its pane if hidden), opens or shows the split when the pane is free, and never touches a pane that runs
 # something else.
 # The same file is bundled with peer-chat and autopilot-developer; keep the two copies identical.
 #
 # Usage: open-peer-pane.sh [--peer codex|claude] [--wait SECONDS]
 # Prints one JSON line: {"status": "...", "peer": "...", "pane": "left|right", "cwd": "...", ...}
-#   status: already-running | started | not-in-agterm | pane-busy | no-launch | start-timeout
+#   status: already-running | started | not-in-agterm | same-agent | pane-busy | no-launch | start-timeout
 # Exit 0 for already-running and started, 1 otherwise.
 
 set -euo pipefail
@@ -35,7 +36,7 @@ cwd="$(pwd -P)"
 # Facts about this session: which pane is mine, what each pane runs.
 facts() {
   ctl tree --json | python3 -c '
-import json, os, sys
+import json, os, re, sys
 tree = json.load(sys.stdin)
 sid, me = os.environ["AGTERM_SESSION_ID"].lower(), os.environ.get("AGTERM_PANE_ID", "").lower()
 def find(node):
@@ -51,24 +52,44 @@ def find(node):
 s = find(tree) or {}
 mine = next((x["kind"] for x in s.get("surfaces", []) if str(x.get("paneID", "")).lower() == me), os.environ.get("AGTERM_PANE", "left"))
 other = "right" if mine == "left" else "left"
-fg = lambda k: " ".join(s.get("foreground" if k == "left" else "splitForeground") or []).replace("\n", " ").replace("\x1f", " ")
+argv = lambda k: [str(p) for p in (s.get("foreground" if k == "left" else "splitForeground") or [])]
+fg = lambda k: " ".join(argv(k)).replace("\n", " ").replace("\x1f", " ")
+def agent(k):
+    # Only the program itself counts, or the script right after an interpreter (node .../codex).
+    parts = argv(k)
+    if not parts:
+        return ""
+    name = os.path.basename(parts[0])
+    if re.fullmatch(r"node|bun|deno|python[0-9.]*|ruby|perl|sh|bash|zsh", name):
+        name = os.path.basename(parts[1]) if len(parts) > 1 and not parts[1].startswith("-") else ""
+    name = os.path.splitext(name)[0]
+    return name if name in ("claude", "codex") else ""
 shell = lambda k: s.get(("foregroundShell" if k == "left" else "splitForegroundShell")) or ""
 other_id = next((x.get("paneID", "") for x in s.get("surfaces", []) if x.get("kind") == other), "")
-print("\x1f".join([mine, other, "1" if s.get("hasSplit") else "0", fg(mine), fg(other), shell(other), other_id, s.get("splitCwd") or s.get("cwd") or ""]))
+print("\x1f".join([mine, other, "1" if s.get("hasSplit") else "0", agent(mine), agent(other), fg(other), shell(other), other_id, s.get("splitCwd") or s.get("cwd") or ""]))
 '
 }
 refresh() {
-  IFS=$'\x1f' read -r mine other has_split my_fg other_fg other_shell other_id split_cwd < <(facts)
+  IFS=$'\x1f' read -r mine other has_split my_agent other_agent other_fg other_shell other_id split_cwd < <(facts)
 }
 show_split() { ctl session split on --target "$AGTERM_SESSION_ID" >/dev/null; }
 
 refresh
 
+# When the pane's command line does not tell, use the marker each agent sets in its shells.
+if [ -z "$my_agent" ]; then
+  if [ -n "${CLAUDECODE:-}" ] && [ -z "${CODEX_THREAD_ID:-}" ]; then my_agent=claude
+  elif [ -n "${CODEX_THREAD_ID:-}" ] && [ -z "${CLAUDECODE:-}" ]; then my_agent=codex
+  fi
+fi
+if [ -n "$peer" ] && [ "$peer" = "$my_agent" ]; then
+  say "{\"status\":\"same-agent\",\"reason\":\"you are $my_agent; the peer must be the other agent (claude -> codex, codex -> claude)\"}"; exit 1
+fi
 if [ -z "$peer" ]; then
-  case "$my_fg" in
-    *codex*) peer=claude ;;
-    *claude*) peer=codex ;;
-    *) say '{"status":"no-launch","reason":"cannot tell which agent runs in this pane; pass --peer"}'; exit 1 ;;
+  case "$my_agent" in
+    claude) peer=codex ;;
+    codex) peer=claude ;;
+    *) say '{"status":"no-launch","reason":"cannot tell which agent runs in this pane; pass --peer with the other agent (claude -> codex, codex -> claude)"}'; exit 1 ;;
   esac
 fi
 
@@ -76,8 +97,8 @@ busy() { say "{\"status\":\"pane-busy\",\"peer\":\"$peer\",\"pane\":\"$other\",\
 
 # Check before touching anything: a running peer is reused, any other program is left alone.
 if [ "$has_split" = "1" ]; then
-  case "$other_fg" in
-    *"$peer"*) show_split; say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
+  case "$other_agent" in
+    "$peer") show_split; say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
   esac
   [ -z "$other_fg" ] || busy
 fi
@@ -90,8 +111,8 @@ for _ in $(seq 1 20); do
   { [ -n "$other_shell" ] || [ -n "$other_fg" ]; } && break
   sleep 0.5
 done
-case "$other_fg" in
-  *"$peer"*) say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
+case "$other_agent" in
+  "$peer") say "{\"status\":\"already-running\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$split_cwd\"}"; exit 0 ;;
 esac
 [ -z "$other_fg" ] || busy
 [ -n "$other_shell" ] || { say '{"status":"no-launch","reason":"split shell did not start"}'; exit 1; }
@@ -108,8 +129,8 @@ fi
 deadline=$(( $(date +%s) + wait_s ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
   refresh
-  case "$other_fg" in
-    *"$peer"*) say "{\"status\":\"started\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$cwd\"}"; exit 0 ;;
+  case "$other_agent" in
+    "$peer") say "{\"status\":\"started\",\"peer\":\"$peer\",\"pane\":\"$other\",\"cwd\":\"$cwd\"}"; exit 0 ;;
   esac
   sleep 1
 done

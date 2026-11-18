@@ -2,6 +2,8 @@
 
 Claude Code and Codex work as peers in the two panes of an agterm split.
 
+The peer is always the other agent: Claude opens and talks to Codex, Codex opens and talks to Claude.
+
 - `peer-chat` - the two agents talk through message files in `.peer-chats/chat-NNN/`
 - `autopilot-developer` - plan and implement a request unattended, one commit per task, with the other agent
   reviewing over peer-chat

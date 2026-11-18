@@ -335,11 +335,57 @@ def load_typing():
 	return module
 
 
+AGENT_MARKERS = {"claude": "CLAUDECODE", "codex": "CODEX_THREAD_ID"}
+
+
+def own_pane(info: dict | None, env=os.environ) -> str | None:
+	me = env.get("AGTERM_PANE_ID", "").lower()
+	if not me or not info:
+		return None
+	return next(
+		(s.get("kind") for s in info.get("surfaces", []) if str(s.get("paneID", "")).lower() == me),
+		None,
+	)
+
+
+def caller_agent(own_info: dict | None, typing, env=os.environ) -> str | None:
+	"""Which agent runs this command: the program in its own pane, else the marker its shell carries."""
+	pane = own_pane(own_info, env)
+	if pane:
+		name = typing.leading_command(own_info.get(typing.PANE_FIELDS[pane]))
+		name = os.path.splitext(name or "")[0]
+		if name in AGENTS:
+			return name
+	found = [agent for agent, marker in AGENT_MARKERS.items() if env.get(marker)]
+	return found[0] if len(found) == 1 else None
+
+
+def require_other_agent(info: dict, own_info: dict | None, pane: str, to: str, typing, env=os.environ) -> None:
+	# The peer is always the other agent: Claude sends --to codex, Codex sends --to claude.
+	hint = "send to the other agent: Claude sends --to codex, Codex sends --to claude"
+	if own_pane(info, env) == pane:
+		raise ValueError(f"--to {to} names the agent in your own {pane} pane; {hint}")
+	if caller_agent(own_info, typing, env) == to:
+		raise ValueError(f"you are {AGENTS[to]}, so --to {to} names your own agent; {hint}")
+
+
+def own_session(info: dict, typing, env=os.environ) -> dict | None:
+	sid = env.get("AGTERM_SESSION_ID", "")
+	if not sid or str(info.get("id", "")).lower().startswith(sid.lower()):
+		return info
+	try:
+		return typing.find_node(sid)
+	except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
+		return None
+
+
 def pane_delivery(args: argparse.Namespace):
 	typing = load_typing()
 	profile = typing.target_profile(args.to, args.target_command, args.queue)
 	window, sid = typing.resolve_target(args.session, args.window, profile)
-	profile = typing.bind_pane(typing.find_node(sid, window), profile)
+	info = typing.find_node(sid, window)
+	profile = typing.bind_pane(info, profile)
+	require_other_agent(info, own_session(info, typing), profile.pane, args.to, typing)
 	progress = typing.DeliveryProgress()
 	return (
 		lambda line: typing.send_with_retry(sid, profile, line, window, progress),

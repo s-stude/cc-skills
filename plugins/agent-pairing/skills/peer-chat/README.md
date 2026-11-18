@@ -14,7 +14,7 @@ by [umputun](https://github.com/umputun), since rewritten.
 - `SKILL.md` - the skill, shared by Claude Code and Codex
 - `scripts/peer-chat.py` - message files: `new`, `send`, `read`, `path`; on `PATH` as `peer-chat-files.py`
 - `scripts/peer-chat-typing.py` - types the one-line pointer into the other pane; on `PATH` as `peer-chat.py`
-- `scripts/open-peer-pane.sh` - checks the split and starts the peer agent there when the pane is free; on `PATH` as `peer-chat-open-pane.sh`
+- `scripts/open-peer-pane.sh` - checks the split and starts the other agent there (Codex for Claude, Claude for Codex) when the pane is free; on `PATH` as `peer-chat-open-pane.sh`
 - `scripts/test_*.py` - tests: `python3 -m unittest discover -s scripts -p "test_*.py"`
 - `install.sh`, `uninstall.sh` - full setup and its undo
 

@@ -227,6 +227,48 @@ class ReadTests(Root):
 			chat.read_message(self.root, str(self.root / "msg-001.md"))
 
 
+class OtherAgentTests(unittest.TestCase):
+	typing = chat.load_typing()
+
+	def session(self, sid, left, right):
+		return {
+			"id": sid, "hasSplit": True, "foreground": left, "splitForeground": right,
+			"surfaces": [{"kind": "left", "paneID": f"{sid}-L"}, {"kind": "right", "paneID": f"{sid}-R"}],
+		}
+
+	def check(self, info, own, pane, to, env):
+		chat.require_other_agent(info, own, pane, to, self.typing, env)
+
+	def test_sending_into_your_own_pane_is_refused(self):
+		info = self.session("S1", ["claude"], ["codex"])
+		with self.assertRaisesRegex(ValueError, "your own left pane"):
+			self.check(info, info, "left", "claude", {"AGTERM_PANE_ID": "s1-l"})
+
+	def test_sending_to_the_other_agent_is_allowed(self):
+		info = self.session("S1", ["claude"], ["node", "/x/bin/codex", "-c", "x"])
+		self.check(info, info, "right", "codex", {"AGTERM_PANE_ID": "S1-L"})
+
+	def test_same_agent_in_the_other_pane_is_refused(self):
+		info = self.session("S1", ["claude"], ["claude"])
+		with self.assertRaisesRegex(ValueError, "you are Claude"):
+			self.check(info, info, "right", "claude", {"AGTERM_PANE_ID": "S1-L"})
+
+	def test_same_agent_in_another_session_is_refused(self):
+		mine = self.session("S1", ["claude", "--add-dir", "/tmp/codex"], ["codex"])
+		other = self.session("S2", ["claude"], ["codex"])
+		with self.assertRaisesRegex(ValueError, "you are Claude"):
+			self.check(other, mine, "left", "claude", {"AGTERM_PANE_ID": "S1-L"})
+
+	def test_shell_marker_names_the_caller_when_the_pane_does_not(self):
+		other = self.session("S2", ["claude"], ["codex"])
+		with self.assertRaisesRegex(ValueError, "you are Codex"):
+			self.check(other, None, "right", "codex", {"CODEX_THREAD_ID": "t"})
+
+	def test_unknown_caller_does_not_block(self):
+		other = self.session("S2", ["claude"], ["codex"])
+		self.check(other, None, "left", "claude", {"CLAUDECODE": "1", "CODEX_THREAD_ID": "t"})
+
+
 class TypingScriptTests(unittest.TestCase):
 	def setUp(self):
 		self.saved = os.environ.pop("PEER_CHAT_TYPING", None)

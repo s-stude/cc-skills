@@ -21,8 +21,10 @@ the user would not have allowed. Most of this skill is about telling those apart
    bash <this-skill-directory>/scripts/open-peer-pane.sh
    ```
 
-   It works out which agent you are from your own pane and makes sure the other one (Codex for
-   Claude, Claude for Codex) runs in the split pane of your session, in the same directory. It
+   The peer is always the other agent: if you are Claude, you open Codex; if you are Codex, you open
+   Claude. Never open a second copy of your own agent. The script works out which agent you are from
+   your own pane and makes sure the other one runs in the split pane of your session, in the same
+   directory. It
    checks the session before it changes anything: it reuses a peer that is already there (and shows
    its pane if hidden), and opens or shows the split and launches the peer only when that pane is
    free, using the user's own `codex` / `claude` shell command so their wrappers apply. It never
@@ -32,8 +34,11 @@ the user would not have allowed. Most of this skill is about telling those apart
    - `already-running` or `started`: continue.
    - `pane-busy`: the other pane runs another program. Don't close or type into it; tell the user
      and stop.
-   - `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. Pass
-     `--peer codex|claude` if it could not tell which agent you are.
+   - `same-agent`: you passed `--peer` with your own agent. Run it again without `--peer`, or with the
+     other agent.
+   - `not-in-agterm`, `no-launch`, `start-timeout`: report the reason and stop. If it could not tell which
+     agent you are, pass `--peer` with the other agent: Claude passes `--peer codex`, Codex passes
+     `--peer claude`.
 
    Run it before you load `peer-chat`. Starting the peer is part of the user's request to work this
    way; never start an agent any other way. A freshly started peer
