@@ -1,6 +1,6 @@
 {
 	"name": "agent-pairing",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Claude Code and Codex work as peers in an agterm split: chat through message files, and plan, implement and review a request unattended.",
 	"author": { "name": "Akim Khalilov" },
 	"keywords": [ "codex", "peer-review", "agterm", "autopilot", "pairing" ]
