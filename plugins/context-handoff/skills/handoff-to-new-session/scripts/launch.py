@@ -9,7 +9,8 @@ The new session gets HANDOFF_SEQ=007 from the brief's name, so peer-chat names i
 
 Both the agterm session and the Claude session (claude --name) are named NNN-<task>-<project>, e.g.
 007-handoff-naming-skills. The task comes from --task, else from the brief's "Task:" line under its goal; the
-project is the name of the directory that holds .handoffs/.
+project is the name of the directory that holds .handoffs/. The new session's sidebar info line shows the git branch
+of that directory.
 
 Prints a JSON summary. Exits 1 when the new session's Claude cannot be confirmed running. Without agterm, prints
 how to start the session by hand, with the brief's path, and exits 3."""
@@ -129,12 +130,18 @@ peer = None
 if own and own.get("hasSplit") and program(own.get("splitForeground")) and not args.no_peer:
 	peer = own["splitForeground"]
 
-plan = { "cwd": str(root), "name": name, "handoffSeq": handoff_seq, "command": command, "peer": peer }
+branch = subprocess.run([ "git", "-C", str(root), "branch", "--show-current" ], capture_output=True, text=True).stdout.strip()
+
+plan = { "cwd": str(root), "name": name, "handoffSeq": handoff_seq, "command": command, "peer": peer, "branch": branch or None }
 if args.dry_run:
 	print(json.dumps({ "dryRun": True, **plan }, indent=2))
 	sys.exit(0)
 
 new_id = ctl("session", "new", "--after", own_id, "--no-select", "--cwd", str(root), "--name", name, "--command", command).splitlines()[-1].strip()
+
+# The sidebar info line is not kept across a relaunch, and a missing line must not stop the handoff
+if branch:
+	subprocess.run([ "agtermctl", "session", "info", branch, "--target", new_id, "--socket", socket ], capture_output=True)
 
 peer_line = None
 if peer:
@@ -161,5 +168,5 @@ for _ in range(60):
 		break
 	time.sleep(0.5)
 
-print(json.dumps({ "session": new_id, "name": name, "brief": str(relative_brief), "handoffSeq": handoff_seq, "transcript": f".peer-chats/chat-{handoff_seq}/", "claudeRunning": claude_ok, "peer": peer_line, "peerRunning": peer_ok if peer else None }, indent=2))
+print(json.dumps({ "session": new_id, "name": name, "brief": str(relative_brief), "handoffSeq": handoff_seq, "branch": branch or None, "transcript": f".peer-chats/chat-{handoff_seq}/", "claudeRunning": claude_ok, "peer": peer_line, "peerRunning": peer_ok if peer else None }, indent=2))
 sys.exit(0 if claude_ok else 1)

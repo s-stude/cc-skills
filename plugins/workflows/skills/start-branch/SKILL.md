@@ -115,12 +115,14 @@ Inside agterm (`AGTERM_SOCKET` and `AGTERM_SESSION_ID` are set):
 agtermctl session new --socket "$AGTERM_SOCKET" --after "$AGTERM_SESSION_ID" --no-select \
   --cwd "$wt" --name <name> \
   --command "zsh -ic 'export HANDOFF_SEQ=000; claude \"\$(cat .handoffs/brief-000.md)\"; exec zsh -l'"
+agtermctl session info --socket "$AGTERM_SOCKET" --target <new-session-id> "<branch>"
 ```
 
 - `HANDOFF_SEQ=000` makes the peer-chat script name this session's conversation folder `.peer-chats/chat-000/`.
 - `zsh -ic` loads `.zshrc`, so the user's own `claude` function or alias applies (for example one that ties Claude to the agterm session so it resumes after a restart). Use the user's login shell if it isn't zsh.
 - `exec zsh -l` keeps the session open after Claude exits.
 - `--after "$AGTERM_SESSION_ID" --no-select` places the session next to the current one without switching away from it.
+- `session info` shows the branch on the info line under the new session's sidebar row. `session new` prints the new session's id on its last line. agterm does not keep this line across a relaunch.
 
 Outside agterm, don't open anything. Give the user the command to start it themselves:
 

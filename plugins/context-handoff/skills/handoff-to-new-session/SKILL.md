@@ -101,6 +101,8 @@ What it does:
 - names it, and the Claude session in it (`claude --name`), `NNN-<task>-<project>`, e.g.
   `013-handoff-naming-skills`: the number from the brief, the task from the brief's `Task:` line, the
   project from the directory name;
+- shows the directory's git branch on the info line under the new session's sidebar row (none when the
+  directory is not a git checkout or HEAD is detached);
 - starts `claude` there with `HANDOFF_SEQ=NNN` (from the brief's name, so its peer conversation is
   `.peer-chats/chat-NNN/`), the brief as its appended system prompt, and a first message that points it at
   the brief file;
