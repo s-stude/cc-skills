@@ -4,7 +4,7 @@
 # --peer that names your own agent is refused. Checks first: reuses a running peer (and shows
 # its pane if hidden), opens or shows the split when the pane is free, and never touches a pane that runs
 # something else.
-# The same file is bundled with peer-chat and autopilot-developer; keep the two copies identical.
+# autopilot-developer uses this script too, through peer-chat-open-pane.sh on PATH; there is no other copy.
 #
 # Usage: open-peer-pane.sh [--peer codex|claude] [--wait SECONDS]
 # Prints one JSON line: {"status": "...", "peer": "...", "pane": "left|right", "cwd": "...", ...}
@@ -118,7 +118,11 @@ esac
 [ -n "$other_shell" ] || { say '{"status":"no-launch","reason":"split shell did not start"}'; exit 1; }
 
 # The launch line runs in the user's interactive shell, so their own codex/claude wrappers apply.
-line="cd $(printf '%q' "$cwd") && $peer"
+launch=$peer
+# A long Codex status line wraps in a split pane, and the send guard then refuses the prompt above it
+# (peer-chat-typing.py, CODEX_FOOTER_RE). Keep it short for the peer only; the user's config stays as it is.
+[ "$peer" = codex ] && launch="codex -c $(printf '%q' 'tui.status_line=["model-with-reasoning","context-used"]')"
+line="cd $(printf '%q' "$cwd") && $launch"
 if [ "$(ctl restore mode 2>/dev/null | sed -n 's/^this launch: .*active \([a-z]*\).*/\1/p')" = "live" ] && [ -n "$other_id" ]; then
   ctl session restart --target "$AGTERM_SESSION_ID" --pane-id "$other_id" --command "$line" >/dev/null
 else
