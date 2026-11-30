@@ -1,6 +1,6 @@
 {
 	"name": "workflows",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Git and dev workflow skills: branches in worktrees, commits, backlog, decision records and doc review.",
 	"author": {
 		"name": "Akim Khalilov"

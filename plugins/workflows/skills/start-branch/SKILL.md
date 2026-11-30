@@ -1,33 +1,67 @@
 ---
 name: start-branch
-description: Start new work in its own branch and sibling worktree, branched from whatever is checked out where the skill runs - name the branch <base>-worktree-<name>, add the worktree at ../<project>-worktree-<name>, record the base in git config for finish-branch, write a brief, and open a new Claude session there in agterm. Use whenever the user asks to start, open or spin up a branch or worktree for some work, to "do this in a worktree", or to run an existing branch in a separate worktree, even if they don't name the skill. Also use it for any development work when the project's CLAUDE.md says work happens in worktrees. The current session hands the work off instead of doing it itself.
+description: Start new work in its own branch and sibling worktree, branched from whatever is checked out where the skill runs - name the branch <base>-worktree-<name>, add the worktree at ../<project>-worktree-<name>, record the base in git config for finish-branch, write a brief, and open a new Claude session there in agterm. With only a branch or a name and no task, it runs one script and stops, with no research. Use whenever the user asks to start, open or spin up a branch or worktree for some work, to "do this in a worktree", or to run an existing branch in a separate worktree, even if they don't name the skill. Also use it for any development work when the project's CLAUDE.md says work happens in worktrees. The current session hands the work off instead of doing it itself.
 ---
 
 # Start branch
 
 Each piece of work gets its own branch, its own worktree folder next to the project, and its own Claude session. Parallel work stays isolated, the checkout you started from stays as it was, and each session can resume after a restart. When the work is done, the `finish-branch` skill lands it back on the branch it came from.
 
-The skill works in any git project. Everything it names comes from where it runs:
-
-- **Base**: the branch checked out in the current directory (`git branch --show-current`), unless the user names another one. That can be `main`, a long-lived integration branch, or another worktree's branch.
-- **Project**: the folder name of the repository's main checkout, even when the skill runs inside a linked worktree. New worktrees always go next to the main checkout, so names don't grow with each level.
-
-```bash
-base="$(git branch --show-current)"
-main_root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
-project="$(basename "$main_root")"
-parent="$(dirname "$main_root")"
-```
-
-If `base` is empty (detached HEAD), ask which branch to start from.
-
-The calculation above assumes the usual layout, a main checkout with a `.git` folder in it. Check it before creating anything: the repository is not bare (`git rev-parse --is-bare-repository` prints `false`), the common dir is named `.git`, and `git -C "$main_root" rev-parse --path-format=absolute --git-common-dir` gives the same common dir back. If any check fails (a bare repository, `git init --separate-git-dir`, a submodule), ask the user for the project name and the folder the worktrees should go in.
+All the fixed steps are in one script, `scripts/start_branch.py` in this skill's directory. Run it from the checkout the user is in.
 
 Questions, explanations, reviews and git housekeeping stay in the current session. So does work the user explicitly asks to do here.
 
-## Naming and placement
+## First: plain or task?
 
-Pick a short kebab-case `<name>` that describes the work, such as `usecases-split` or `login-e2e`.
+- **Plain**: the user gives only a branch or a name ("start-branch feature/login", "run main-worktree-retry in a worktree", "new worktree called login-e2e") and says nothing about what to do there. Use *Plain mode*.
+- **Task**: the user also says what the work is, or this conversation holds work to hand over. Use *Task mode*.
+
+When it is not clear, use plain mode. With no branch and no name at all, ask for one in a single question; don't guess one from the code.
+
+## Plain mode
+
+Run the script once, report, and stop:
+
+```bash
+python3 <this-skill-directory>/scripts/start_branch.py --branch <existing-branch>   # an existing branch
+python3 <this-skill-directory>/scripts/start_branch.py --name <name>                # a new branch from the current one
+```
+
+Add `--base <branch>` only when the user names the base. That is all. In plain mode, don't:
+
+- read the project's docs, code, commits or the branch's diff;
+- run setup (installs, builds, env files) or look for setup steps;
+- write or edit the brief: the script writes a no-task brief that tells the new session to wait for the user.
+
+Then report from the JSON (see *Results*) in a few lines. A `blocked` result is reported as it is; never fix it yourself. On `need-base`, ask the user for the base and run the script again with `--base`.
+
+## Task mode
+
+1. **Check.** Run the script with `--check` (plus `--name` or `--branch`, and `--base` if named). It creates nothing and prints the branch, base and worktree path. Pick a short kebab-case `<name>` that describes the work, such as `usecases-split` or `login-e2e`. On `blocked`, report and wait for the user (see *Results*).
+2. **Write the brief** to a file in your scratchpad. It contains:
+   - the user's request, verbatim;
+   - the branch, the base and the absolute worktree path from the check;
+   - the context from this conversation the new session needs: decisions made, constraints, related work;
+   - the setup still to do before working (installing dependencies, building), with the commands from the project's CLAUDE.md, AGENTS.md or README. A fresh worktree has only tracked files, so anything gitignored is missing;
+   - that `finish-branch` lands the branch on its base when the work is done.
+3. **Run** the same command without `--check` and with `--brief <file>`. The script copies the file to `.handoffs/brief-000.md`.
+4. **Cheap setup** (only in task mode): if the project's docs name cheap, local steps (linking skills, copying an example env file), run them in the new worktree. Leave slow installs to the brief.
+5. Report from the JSON.
+
+## What the script does
+
+1. Checks, and creates nothing until all pass:
+   - the layout is the usual one (not bare, common dir `.git`, not a submodule);
+   - for `--name`: the base exists, and the branch does not exist locally or on a remote;
+   - for `--branch`: the branch exists locally or on exactly one remote, and is not checked out in another worktree;
+   - the worktree folder does not exist, and no worktree is registered at that path.
+2. Adds the worktree (`git worktree add`, with `-b` for a new branch, or `--track -b` for a branch that is only on a remote).
+3. Records the base in `branch.<branch>.base` for `finish-branch`. For an existing branch it takes the base from `--base`, then that git config, then the reflog's `branch: Created from <base>` when it names another local branch. Else it stops with `need-base` before it creates anything.
+4. Adds `.handoffs/` and `.peer-chats/` to the worktree's `info/exclude`, never `.gitignore`.
+5. Writes `.handoffs/brief-000.md`: a copy of `--brief`, or the no-task brief. Brief 000 starts session 000 of the worktree's handoff chain, whose peer conversation is `.peer-chats/chat-000/` (see `handoff-to-new-session` and `peer-chat`).
+6. Inside agterm, opens a session named `<name>` next to the current one without switching to it. The session runs `zsh -ic 'export HANDOFF_SEQ=000; claude "$(cat .handoffs/brief-000.md)"; exec zsh -l'`, so the user's own `claude` function applies and the session stays open after Claude exits. It puts the branch on the session's info line, then waits until `claude` runs there.
+
+## Naming and placement
 
 | What | Pattern | Example (project `shop`, base `main`) |
 | --- | --- | --- |
@@ -35,107 +69,22 @@ Pick a short kebab-case `<name>` that describes the work, such as `usecases-spli
 | Worktree folder | `<parent>/<project>-worktree-<name>`, a sibling of the main checkout | `~/code/shop-worktree-login-e2e` |
 | agterm session | `<name>` | `login-e2e` |
 
-The branch name shows where the work came from, so a branch started from another worktree's branch reads as `main-worktree-checkout-worktree-retry`. A base with slashes (`release/2.1`) stays as it is in the branch name (`release/2.1-worktree-<name>`); the folder uses only the project name.
+The project is the folder name of the main checkout, even when the script runs in a linked worktree, so names don't grow with each level. The base is the current branch unless `--base` names another, so a branch started from another worktree's branch reads as `main-worktree-checkout-worktree-retry`. A base with slashes (`release/2.1`) stays as it is in the branch name.
 
-If the project's CLAUDE.md or AGENTS.md sets its own naming or location for worktrees, follow that instead.
+For `--branch`, the folder name comes from the branch: the part after the last `-worktree-`, else the branch name with `/` replaced by `-`. So `main-worktree-login-e2e` gets `<project>-worktree-login-e2e` and `feature/login` gets `<project>-worktree-feature-login`. The existing branch keeps its name.
 
-## Steps
+If the project's CLAUDE.md or AGENTS.md sets its own naming or location for worktrees, the script does not fit: follow the project's rules by hand with the same checks.
 
-### 1. Check before creating anything
+## Results
 
-Run all the checks first and create nothing until every one passes. A half-failed `git worktree add` is messy: when the folder already exists, git refuses the worktree but still creates the branch, leaving a stray branch behind.
+The script prints one JSON object with `status`, `branch`, `base`, `worktree`, `name` and `notes`:
 
-```bash
-branch="$base-worktree-<name>"
-wt="$parent/$project-worktree-<name>"
-git branch --list "$branch"                 # local branch
-git branch -r --list "*/$branch"            # branch on a remote
-test -e "$wt" && echo exists                # folder on disk
-git worktree list --porcelain               # worktree registered at that path, even if its folder is gone
-git status --porcelain --untracked-files=no # uncommitted changes in the current checkout
-```
+- `started`: the session runs (`session`, `claudeRunning`). Tell the user the session name, the branch, its base and the worktree path, and any `notes`.
+- `created`: outside agterm. The worktree and brief are ready; give the user the `command` to start Claude there.
+- `checked`: `--check` passed; nothing was created.
+- `need-base` (exit 1): the base of an existing branch is unknown. Nothing was created. Ask the user which branch it came from (this question is allowed in plain mode too), then run the script again with `--base <branch>`. Don't guess it from the code or the commits.
+- `blocked` (exit 1): `reasons` says what failed (an existing branch or folder, a branch checked out elsewhere, a missing branch, detached HEAD, an unusual layout), with `branchLastCommit` and `branchAheadOfBase` for an existing branch. Report it and wait. Don't reuse, move, rename, prune, force or delete anything: the user decides whether to reuse the branch or the folder, or pick another name.
 
-If the branch exists (locally or on a remote), or the folder exists, or a worktree is registered at that path, **stop and report**. Don't reuse, move, rename, prune, force or delete anything. The user decides whether to reuse the branch or the folder, or to pick another name. The report says:
+`notes` mention uncommitted changes in the current checkout (they are not in the new worktree, which starts from the base's last commit), an unknown base during `--check`, or a session where `claude` did not show up in time.
 
-- which check failed: branch (local or remote), folder, or registered worktree
-- for a branch: its last commit (`git log -1 --oneline <branch>`), how far ahead of the base it is, and where it is checked out (`git worktree list`)
-- for a folder: whether it is a worktree and which branch it is on, or whether it is an ordinary folder
-- for a registered worktree whose folder is gone: that `git worktree prune` would clear it
-
-Then wait for the user's answer and continue with what they choose.
-
-Uncommitted changes in the current checkout don't block anything, but they won't be in the new worktree, which starts from the base's last commit. Mention them so the user can commit them first if the new work needs them.
-
-**Running an existing branch.** When the user explicitly asks to run a branch that already exists, that request is their decision to reuse the branch, so the branch check doesn't stop you. Still run the folder and worktree checks:
-
-- Name the folder after the branch: `<name>` is the part after the last `-worktree-`, or else the branch name with `/` replaced by `-`. So `main-worktree-login-e2e` gets `<project>-worktree-login-e2e` and `feature/login` gets `<project>-worktree-feature-login`.
-- Work out its base: `git config --get branch.<branch>.base`, else the oldest reflog entry (`git reflog show --format=%gs <branch> | tail -1` reads `branch: Created from <base>`), else ask. Take the reflog's answer only when it names an existing local branch other than this one: `HEAD`, a commit hash, a missing branch or an entry that isn't a creation tells you nothing, so ask. Record the base as in step 2 once known.
-- If the branch is already checked out in another worktree, stop and report where. Git won't check out one branch in two worktrees, and moving that folder would break any session running in it, so the user decides.
-- Keep the existing branch name; don't rename a branch the user already has.
-
-### 2. Create the branch and worktree, and record the base
-
-```bash
-git worktree add "$wt" -b "$branch" "$base"
-git config "branch.$branch.base" "$base"
-```
-
-For an existing branch, leave out `-b`: `git worktree add "$wt" <branch>`.
-
-`branch.<branch>.base` is how `finish-branch` knows where to land the work. Git keeps it with the branch: renaming the branch moves it and deleting the branch removes it.
-
-Then prepare the worktree the way the project needs. A fresh worktree has only tracked files, so anything gitignored is missing: dependencies, `.env` files, generated code, project-local skill links under `.claude/skills/`. Look in the project's CLAUDE.md, AGENTS.md or README for setup steps and for scripts that do it. Run the cheap, local ones (linking, copying an example env file). Leave slow installs to the new session's brief.
-
-### 3. Write the brief
-
-Write `$wt/.handoffs/brief-000.md`: it starts session 000 of the worktree's handoff chain (`.handoffs/brief-NNN.md` starts session NNN, whose peer conversation is the folder `.peer-chats/chat-NNN/`; see the `handoff-to-new-session` and `peer-chat` skills). A new worktree starts with both folders empty, so it never inherits another effort's briefs. Keep both out of git through the local exclude file (never `.gitignore`):
-
-```bash
-mkdir -p "$wt/.handoffs"
-exclude="$(git -C "$wt" rev-parse --git-path info/exclude)"; [[ "$exclude" = /* ]] || exclude="$wt/$exclude"
-mkdir -p "$(dirname "$exclude")"
-for dir in .handoffs .peer-chats; do git -C "$wt" check-ignore -q "$dir/x" || echo "$dir/" >> "$exclude"; done
-```
-
-The brief contains:
-
-- the user's request, verbatim
-- the branch, the base and the absolute worktree path
-- any context from this conversation the new session needs, such as decisions made, constraints or related work
-- the setup still to do before working (installing dependencies, building), with the commands from the project's docs
-- that `finish-branch` lands the branch on its base when the work is done
-
-When the request doesn't say what to do (say, "run that branch in a worktree"), tell the new session to review the branch state, summarize what is done and what remains, and wait for instructions.
-
-### 4. Open the agterm session
-
-Inside agterm (`AGTERM_SOCKET` and `AGTERM_SESSION_ID` are set):
-
-```bash
-agtermctl session new --socket "$AGTERM_SOCKET" --after "$AGTERM_SESSION_ID" --no-select \
-  --cwd "$wt" --name <name> \
-  --command "zsh -ic 'export HANDOFF_SEQ=000; claude \"\$(cat .handoffs/brief-000.md)\"; exec zsh -l'"
-agtermctl session info --socket "$AGTERM_SOCKET" --target <new-session-id> "<branch>"
-```
-
-- `HANDOFF_SEQ=000` makes the peer-chat script name this session's conversation folder `.peer-chats/chat-000/`.
-- `zsh -ic` loads `.zshrc`, so the user's own `claude` function or alias applies (for example one that ties Claude to the agterm session so it resumes after a restart). Use the user's login shell if it isn't zsh.
-- `exec zsh -l` keeps the session open after Claude exits.
-- `--after "$AGTERM_SESSION_ID" --no-select` places the session next to the current one without switching away from it.
-- `session info` shows the branch on the info line under the new session's sidebar row. `session new` prints the new session's id on its last line. agterm does not keep this line across a relaunch.
-
-Outside agterm, don't open anything. Give the user the command to start it themselves:
-
-```bash
-cd "<wt>" && HANDOFF_SEQ=000 claude "$(cat .handoffs/brief-000.md)"
-```
-
-### 5. Verify and report
-
-In agterm, check that the new session's `foreground` is `claude`:
-
-```bash
-agtermctl tree --json --socket "$AGTERM_SOCKET"
-```
-
-Look up the session by the id that `session new` printed. Then tell the user the session name, the branch, its base and the worktree path.
+Tests: `python3 -m unittest discover -s <this-skill-directory>/scripts -p "test_*.py"`.
